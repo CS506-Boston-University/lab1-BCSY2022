@@ -8,7 +8,7 @@ class X:
     def evaluate(self, x_value):
         # TODO: Implement evaluation for variable X
         # Should return an Int object with the given x_value
-        pass
+        return Int(x_value)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
@@ -26,7 +26,7 @@ class Int:
     def evaluate(self, x_value):
         # TODO: Implement evaluation for integer constant
         # Should return an Int object with the stored integer value
-        pass
+        return Int(self.i)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
@@ -45,13 +45,25 @@ class Add:
     def evaluate(self, x_value):
         # TODO: Implement evaluation for addition
         # Should evaluate both operands and return their sum
-        pass
+        v1 = self.p1.evaluate(x_value).i
+        v2 = self.p2.evaluate(x_value).i
+        return Int(v1 + v2)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
         # Examples: X + 0 -> X, 0 + X -> X, 3 + 5 -> 8
         # Hint: Simplify operands first, then apply simplification rules
-        pass
+        p1 = self.p1.simplify()
+        p2 = self.p2.simplify()
+        # 0 + expr = expr
+        if isinstance(p1, Int) and p1.i == 0:
+            return p2
+        if isinstance(p2, Int) and p2.i == 0:
+            return p1
+        # Int + Int
+        if isinstance(p1, Int) and isinstance(p2, Int):
+            return Int(p1.i + p2.i)
+        return Add(p1, p2)
 
 
 class Mul:
@@ -71,13 +83,28 @@ class Mul:
     def evaluate(self, x_value):
         # TODO: Implement evaluation for multiplication
         # Should evaluate both operands and return their product
-        pass
+        v1 = self.p1.evaluate(x_value).i
+        v2 = self.p2.evaluate(x_value).i
+        return Int(v1 * v2)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
         # Examples: X * 0 -> 0, X * 1 -> X, 3 * 5 -> 15
         # Hint: Simplify operands first, then apply simplification rules
-        pass
+        p1 = self.p1.simplify()
+        p2 = self.p2.simplify()
+        # 0 * expr = 0
+        if (isinstance(p1, Int) and p1.i == 0) or (isinstance(p2, Int) and p2.i == 0):
+            return Int(0)
+        # 1 * expr = expr
+        if isinstance(p1, Int) and p1.i == 1:
+            return p2
+        if isinstance(p2, Int) and p2.i == 1:
+            return p1
+        # Int * Int
+        if isinstance(p1, Int) and isinstance(p2, Int):
+            return Int(p1.i * p2.i)
+        return Mul(p1, p2)
 
 
 class Sub:
@@ -89,18 +116,34 @@ class Sub:
         # TODO: Implement string representation for subtraction
         # Should handle parentheses similar to Mul class
         # Hint: Look at how Mul class handles parentheses
-        pass
+        if isinstance(self.p1, Add):
+            if isinstance(self.p2, Add):
+                return "( " + repr(self.p1) + " ) - ( " + repr(self.p2) + " )"
+            return "( " + repr(self.p1) + " ) - " + repr(self.p2)
+        if isinstance(self.p2, Add):
+            return repr(self.p1) + " - ( " + repr(self.p2) + " )"
+        return repr(self.p1) + " - " + repr(self.p2)
 
     def evaluate(self, x_value):
         # TODO: Implement evaluation for subtraction
         # Should return the difference of the two operands
-        pass
+        v1 = self.p1.evaluate(x_value).i
+        v2 = self.p2.evaluate(x_value).i
+        return Int(v1 - v2)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
         # Examples: X - 0 -> X, 5 - 3 -> 2
         # Hint: Simplify operands first, then apply simplification rules
-        pass
+        p1 = self.p1.simplify()
+        p2 = self.p2.simplify()
+        # expr - 0 = expr
+        if isinstance(p2, Int) and p2.i == 0:
+            return p1
+        # Int - Int
+        if isinstance(p1, Int) and isinstance(p2, Int):
+            return Int(p1.i - p2.i)
+        return Sub(p1, p2)
 
 
 class Div:
@@ -112,18 +155,34 @@ class Div:
         # TODO: Implement string representation for division
         # Should handle parentheses similar to Mul class
         # Hint: Look at how Mul class handles parentheses
-        pass
+        if isinstance(self.p1, (Add, Sub)):
+            if isinstance(self.p2, (Add, Sub)):
+                return "( " + repr(self.p1) + " ) / ( " + repr(self.p2) + " )"
+            return "( " + repr(self.p1) + " ) / " + repr(self.p2)
+        if isinstance(self.p2, (Add, Sub)):
+            return repr(self.p1) + " / ( " + repr(self.p2) + " )"
+        return repr(self.p1) + " / " + repr(self.p2)
 
     def evaluate(self, x_value):
         # TODO: Implement evaluation for division
         # Should return the quotient of the two operands (use integer division //)
-        pass
+        v1 = self.p1.evaluate(x_value).i
+        v2 = self.p2.evaluate(x_value).i
+        return Int(v1 // v2)
 
     def simplify(self):
         # TODO (Optional Exercise): Implement simplification
         # Examples: X / 1 -> X, 6 / 2 -> 3
         # Hint: Simplify operands first, then apply simplification rules
-        pass
+        p1 = self.p1.simplify()
+        p2 = self.p2.simplify()
+        # expr / 1 = expr
+        if isinstance(p2, Int) and p2.i == 1:
+            return p1
+        # Int / Int
+        if isinstance(p1, Int) and isinstance(p2, Int):
+            return Int(p1.i // p2.i)
+        return Div(p1, p2)
 
 
 # Original polynomial example
