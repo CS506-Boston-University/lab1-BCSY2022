@@ -184,6 +184,7 @@ class Div:
             return Int(p1.i // p2.i)
         return Div(p1, p2)
 
+
 # Original polynomial example
 poly = Add(Add(Int(4), Int(3)), Add(X(), Mul(Int(1), Add(Mul(X(), X()), Int(1)))))
 print("Original polynomial:", poly)
